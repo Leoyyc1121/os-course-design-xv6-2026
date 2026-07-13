@@ -1,3 +1,44 @@
+# Operating Systems Course Design - MIT xv6 Labs 2021
+
+## Page Tables Lab
+
+This branch contains the completed MIT 6.S081 Page Tables lab for xv6-riscv.
+
+### Implemented tasks
+
+1. Speed up `getpid`
+   - Allocate one per-process `USYSCALL` page.
+   - Map it read-only into user space.
+   - Let `ugetpid()` read the PID without a kernel trap.
+2. Print a page table
+   - Add `vmprint()` to recursively display all valid Sv39 PTEs.
+   - Print the page table of the first process after `exec()`.
+3. Detect accessed pages
+   - Add the `PTE_A` flag.
+   - Implement `pgaccess()` and return a 32-bit page-access mask.
+   - Clear access bits after each query for incremental detection.
+
+### Result
+
+```text
+make grade
+Score: 46/46
+```
+
+### Run
+
+```sh
+make qemu
+```
+
+Run `pgtbltest` inside the xv6 shell, or run `make grade` on the host.
+
+### Upstream
+
+Based on the official MIT xv6-labs-2021 `pgtbl` branch.
+
+---
+
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
 Version 6 (v6).  xv6 loosely follows the structure and style of v6,
 but is implemented for a modern RISC-V multiprocessor using ANSI C.
