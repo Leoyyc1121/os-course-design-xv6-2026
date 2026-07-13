@@ -1,0 +1,22 @@
+1. Other system calls that could use a shared read-only page
+
+uptime() is a good candidate. The kernel could maintain the current tick
+count in a page mapped read-only into every process, so user code could read
+the value without entering the kernel. A getppid-like call could use the same
+idea if xv6 provided one, but the kernel would have to update the shared value
+whenever a process is reparented. Operations that change kernel state or must
+validate user data still require a real system call.
+
+2. Explanation of the vmprint output
+
+The indentation represents the three levels of an Sv39 page table. Each valid
+non-leaf PTE points to a page table at the next level, while a valid leaf PTE
+maps a 4096-byte virtual page to a physical page and carries its permissions.
+
+For init, virtual page 0 contains the program text and data loaded from the
+executable. Virtual page 2 is the user stack. Virtual page 1 is the guard page
+below the stack; its PTE does not have PTE_U, so code running in user mode
+cannot read or write it. Near the top of the address space, the third-to-last
+mapped page is USYSCALL. It contains the read-only struct usyscall for the
+process, including its PID. The two pages above it are the trapframe and the
+trampoline, which are used by the kernel during traps and system-call returns.
