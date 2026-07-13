@@ -80,7 +80,39 @@ sys_sleep(void)
 int
 sys_pgaccess(void)
 {
-  // lab pgtbl: your code here.
+  uint64 base, user_mask;
+  int npages;
+  uint32 mask = 0;
+  struct proc *p = myproc();
+
+  if(argaddr(0, &base) < 0 ||
+     argint(1, &npages) < 0 ||
+     argaddr(2, &user_mask) < 0)
+    return -1;
+
+  // The result uses one bit per page in a 32-bit mask.
+  if(npages < 0 || npages > 32 || base >= MAXVA)
+    return -1;
+
+  for(int i = 0; i < npages; i++){
+    uint64 va = base + (uint64)i * PGSIZE;
+    if(va < base || va >= MAXVA)
+      return -1;
+
+    pte_t *pte = walk(p->pagetable, va, 0);
+    if(pte == 0 || (*pte & PTE_V) == 0 || (*pte & PTE_U) == 0)
+      return -1;
+
+    if(*pte & PTE_A){
+      mask |= 1U << i;
+      // Future calls should report only accesses since this check.
+      *pte &= ~PTE_A;
+    }
+  }
+
+  if(copyout(p->pagetable, user_mask, (char *)&mask, sizeof(mask)) < 0)
+    return -1;
+
   return 0;
 }
 #endif
