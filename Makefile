@@ -192,6 +192,7 @@ UPROGS=\
 	$U/_pingpong\
 	$U/_primes\
 	$U/_sleep\
+	$U/_xargs\
 	$U/_stressfs\
 	$U/_usertests\
 	$U/_grind\
