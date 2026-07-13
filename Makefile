@@ -188,6 +188,7 @@ UPROGS=\
 	$U/_mkdir\
 	$U/_rm\
 	$U/_sh\
+	$U/_find\
 	$U/_pingpong\
 	$U/_primes\
 	$U/_sleep\
