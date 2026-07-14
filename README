@@ -1,3 +1,23 @@
+# xv6 Locks Lab
+
+本分支完成 MIT 6.S081 Locks 实验。
+
+实验内容：
+
+- 为每个 CPU 建立独立的物理页空闲链表，降低 `kmem` 锁竞争。
+- 当前 CPU 无空闲页时，从其他 CPU 的链表中取页。
+- 使用 13 个哈希桶组织块缓存，降低 `bcache` 锁竞争。
+- 缓存未命中时串行换入，保证同一磁盘块只缓存一份。
+- 完整测试结果：`Score: 70/70`。
+
+运行完整测试：
+
+```sh
+make grade
+```
+
+---
+
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
 Version 6 (v6).  xv6 loosely follows the structure and style of v6,
 but is implemented for a modern RISC-V multiprocessor using ANSI C.
