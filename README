@@ -1,3 +1,22 @@
+# xv6 Network Driver Lab
+
+本分支完成 MIT 6.S081 Network Driver 实验。
+
+实验内容：
+
+- 实现 E1000 发送描述符环，向网卡提交以太网数据包。
+- 实现 E1000 接收描述符环，通过中断接收数据包。
+- 使用锁保护网卡描述符，并管理发送与接收 mbuf。
+- 完整测试结果：`Score: 100/100`。
+
+运行完整测试：
+
+```sh
+make grade
+```
+
+---
+
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
 Version 6 (v6).  xv6 loosely follows the structure and style of v6,
 but is implemented for a modern RISC-V multiprocessor using ANSI C.
