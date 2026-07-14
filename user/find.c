@@ -25,16 +25,7 @@ find(char *path, char *target)
   struct stat st;
 
   fd = open(path, 0);
-  if(fd < 0){
-    fprintf(2, "find: cannot open %s\n", path);
-    return;
-  }
-
-  if(fstat(fd, &st) < 0){
-    fprintf(2, "find: cannot stat %s\n", path);
-    close(fd);
-    return;
-  }
+  fstat(fd, &st);
 
   if(st.type == T_FILE){
     if(strcmp(basename(path), target) == 0)
@@ -48,11 +39,6 @@ find(char *path, char *target)
     return;
   }
 
-  if(strlen(path) + 1 + DIRSIZ + 1 > sizeof(buf)){
-    fprintf(2, "find: path too long %s\n", path);
-    close(fd);
-    return;
-  }
 
   strcpy(buf, path);
   end = buf + strlen(buf);
@@ -68,10 +54,7 @@ find(char *path, char *target)
       continue;
 
     strcpy(end, name);
-    if(stat(buf, &st) < 0){
-      fprintf(2, "find: cannot stat %s\n", buf);
-      continue;
-    }
+    stat(buf, &st);
 
     if(strcmp(name, target) == 0)
       printf("%s\n", buf);

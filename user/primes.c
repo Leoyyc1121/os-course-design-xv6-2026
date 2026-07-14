@@ -8,7 +8,6 @@ sieve(int input)
   int prime;
   int number;
   int next[2];
-  int pid;
 
   if(read(input, &prime, sizeof(prime)) != sizeof(prime)){
     close(input);
@@ -17,22 +16,9 @@ sieve(int input)
 
   printf("prime %d\n", prime);
 
-  if(pipe(next) < 0){
-    fprintf(2, "primes: pipe failed\n");
-    close(input);
-    exit(1);
-  }
+  pipe(next);
 
-  pid = fork();
-  if(pid < 0){
-    fprintf(2, "primes: fork failed\n");
-    close(input);
-    close(next[0]);
-    close(next[1]);
-    exit(1);
-  }
-
-  if(pid == 0){
+  if(fork() == 0){
     close(input);
     close(next[1]);
     sieve(next[0]);
@@ -41,13 +27,7 @@ sieve(int input)
   close(next[0]);
   while(read(input, &number, sizeof(number)) == sizeof(number)){
     if(number % prime != 0){
-      if(write(next[1], &number, sizeof(number)) != sizeof(number)){
-        fprintf(2, "primes: write failed\n");
-        close(input);
-        close(next[1]);
-        wait(0);
-        exit(1);
-      }
+      write(next[1], &number, sizeof(number));
     }
   }
 
@@ -62,34 +42,17 @@ main(void)
 {
   int first[2];
   int number;
-  int pid;
 
-  if(pipe(first) < 0){
-    fprintf(2, "primes: pipe failed\n");
-    exit(1);
-  }
+  pipe(first);
 
-  pid = fork();
-  if(pid < 0){
-    fprintf(2, "primes: fork failed\n");
-    close(first[0]);
-    close(first[1]);
-    exit(1);
-  }
-
-  if(pid == 0){
+  if(fork() == 0){
     close(first[1]);
     sieve(first[0]);
   }
 
   close(first[0]);
   for(number = 2; number <= 35; number++){
-    if(write(first[1], &number, sizeof(number)) != sizeof(number)){
-      fprintf(2, "primes: write failed\n");
-      close(first[1]);
-      wait(0);
-      exit(1);
-    }
+    write(first[1], &number, sizeof(number));
   }
 
   close(first[1]);
