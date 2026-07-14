@@ -83,18 +83,16 @@ bget(uint dev, uint blockno)
   }
   release(&bcache.bucket[h].lock);
 
-  // 未命中时锁住全部桶，避免同一磁盘块被重复缓存。
+  // 未命中时串行换入，避免同一磁盘块被重复缓存。
   acquire(&bcache.lock);
-  for(int i = 0; i < NBUCKET; i++)
-    acquire(&bcache.bucket[i].lock);
+  acquire(&bcache.bucket[h].lock);
 
   // 等待换入锁期间，目标块可能已经被其他进程放入缓存。
   for(b = bcache.bucket[h].head.next;
       b != &bcache.bucket[h].head; b = b->next){
     if(b->dev == dev && b->blockno == blockno){
       b->refcnt++;
-      for(int i = NBUCKET - 1; i >= 0; i--)
-        release(&bcache.bucket[i].lock);
+      release(&bcache.bucket[h].lock);
       release(&bcache.lock);
       acquiresleep(&b->lock);
       return b;
@@ -102,6 +100,10 @@ bget(uint dev, uint blockno)
   }
 
   for(b = bcache.buf; b < bcache.buf + NBUF; b++){
+    uint oldh = hash(b->blockno);
+    if(oldh != h)
+      acquire(&bcache.bucket[oldh].lock);
+
     if(b->refcnt == 0){
       remove(b);
       b->dev = dev;
@@ -110,16 +112,19 @@ bget(uint dev, uint blockno)
       b->refcnt = 1;
       insert(&bcache.bucket[h].head, b);
 
-      for(int i = NBUCKET - 1; i >= 0; i--)
-        release(&bcache.bucket[i].lock);
+      if(oldh != h)
+        release(&bcache.bucket[oldh].lock);
+      release(&bcache.bucket[h].lock);
       release(&bcache.lock);
       acquiresleep(&b->lock);
       return b;
     }
+
+    if(oldh != h)
+      release(&bcache.bucket[oldh].lock);
   }
 
-  for(int i = NBUCKET - 1; i >= 0; i--)
-    release(&bcache.bucket[i].lock);
+  release(&bcache.bucket[h].lock);
   release(&bcache.lock);
   panic("bget: no buffers");
 }
