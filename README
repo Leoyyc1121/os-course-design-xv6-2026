@@ -1,3 +1,22 @@
+# xv6 Traps Lab
+
+本分支完成 MIT 6.S081 Traps 实验，包括 RISC-V 汇编分析、内核调用栈回溯和用户态定时处理。
+
+实验内容：
+
+- 回答 `answers-traps.txt` 中的 RISC-V 函数调用问题。
+- 根据栈帧链实现 `backtrace()`，输出内核函数返回地址。
+- 实现 `sigalarm()` 和 `sigreturn()`，由时钟中断定期调用用户处理函数。
+- 完整测试结果：`Score: 85/85`。
+
+运行完整测试：
+
+```sh
+make grade
+```
+
+---
+
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
 Version 6 (v6).  xv6 loosely follows the structure and style of v6,
 but is implemented for a modern RISC-V multiprocessor using ANSI C.
