@@ -2,7 +2,7 @@
 #include "kernel/stat.h"
 #include "user/user.h"
 
-/* Possible states of a thread: */
+/* 线程状态 */
 #define FREE        0x0
 #define RUNNING     0x1
 #define RUNNABLE    0x2
@@ -28,8 +28,8 @@ struct thread_context {
 };
 
 struct thread {
-  char       stack[STACK_SIZE]; /* the thread's stack */
-  int        state;             /* FREE, RUNNING, RUNNABLE */
+  char       stack[STACK_SIZE]; /* 线程栈 */
+  int        state;             /* FREE、RUNNING 或 RUNNABLE */
   struct thread_context context;
 };
 struct thread all_thread[MAX_THREAD];
@@ -39,11 +39,8 @@ extern void thread_switch(uint64, uint64);
 void 
 thread_init(void)
 {
-  // main() is thread 0, which will make the first invocation to
-  // thread_schedule().  it needs a stack so that the first thread_switch() can
-  // save thread 0's state.  thread_schedule() won't run the main thread ever
-  // again, because its state is set to RUNNING, and thread_schedule() selects
-  // a RUNNABLE thread.
+  // main() 使用线程 0，第一次切换时保存它的上下文。
+  // 它保持 RUNNING 状态，之后不会再次被调度。
   current_thread = &all_thread[0];
   current_thread->state = RUNNING;
 }
@@ -53,7 +50,7 @@ thread_schedule(void)
 {
   struct thread *t, *next_thread;
 
-  /* Find another runnable thread. */
+  /* 查找下一个可运行线程 */
   next_thread = 0;
   t = current_thread + 1;
   for(int i = 0; i < MAX_THREAD; i++){
@@ -71,7 +68,7 @@ thread_schedule(void)
     exit(-1);
   }
 
-  if (current_thread != next_thread) {         /* switch threads?  */
+  if (current_thread != next_thread) {
     next_thread->state = RUNNING;
     t = current_thread;
     current_thread = next_thread;

@@ -43,17 +43,17 @@ void put(int key, int value)
   int i = key % NBUCKET;
 
   pthread_mutex_lock(&bucket_lock[i]);
-  // is the key already present?
+  // 查找键是否已经存在
   struct entry *e = 0;
   for (e = table[i]; e != 0; e = e->next) {
     if (e->key == key)
       break;
   }
   if(e){
-    // update the existing key.
+    // 更新已有键
     e->value = value;
   } else {
-    // the new is new.
+    // 插入新键
     insert(key, value, &table[i], table[i]);
   }
 
@@ -78,7 +78,7 @@ get(int key)
 static void *
 put_thread(void *xa)
 {
-  int n = (int) (long) xa; // thread number
+  int n = (int) (long) xa; // 线程编号
   int b = NKEYS/nthread;
 
   for (int i = 0; i < b; i++) {
@@ -91,7 +91,7 @@ put_thread(void *xa)
 static void *
 get_thread(void *xa)
 {
-  int n = (int) (long) xa; // thread number
+  int n = (int) (long) xa; // 线程编号
   int missing = 0;
 
   for (int i = 0; i < NKEYS; i++) {
@@ -124,9 +124,7 @@ main(int argc, char *argv[])
     keys[i] = random();
   }
 
-  //
-  // first the puts
-  //
+  // 插入测试
   t0 = now();
   for(int i = 0; i < nthread; i++) {
     assert(pthread_create(&tha[i], NULL, put_thread, (void *) (long) i) == 0);
@@ -139,9 +137,7 @@ main(int argc, char *argv[])
   printf("%d puts, %.3f seconds, %.0f puts/second\n",
          NKEYS, t1 - t0, NKEYS / (t1 - t0));
 
-  //
-  // now the gets
-  //
+  // 查询测试
   t0 = now();
   for(int i = 0; i < nthread; i++) {
     assert(pthread_create(&tha[i], NULL, get_thread, (void *) (long) i) == 0);

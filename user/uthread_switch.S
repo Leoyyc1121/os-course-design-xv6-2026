@@ -1,9 +1,8 @@
 	.text
 
 	/*
-         * save the old thread's registers,
-         * restore the new thread's registers.
-         */
+	 * 保存旧线程寄存器，恢复新线程寄存器。
+	 */
 
 	.globl thread_switch
 thread_switch:
@@ -37,4 +36,4 @@ thread_switch:
 	ld s10, 96(a1)
 	ld s11, 104(a1)
 
-	ret    /* return to ra */
+	ret    /* 返回新线程的 ra */
