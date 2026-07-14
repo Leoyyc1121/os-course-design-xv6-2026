@@ -335,6 +335,8 @@ cowalloc(pagetable_t pagetable, uint64 va)
   uint flags;
   char *mem;
 
+  if(va >= MAXVA)
+    return -1;
   va = PGROUNDDOWN(va);
   pte = walk(pagetable, va, 0);
   if(pte == 0 || (*pte & PTE_V) == 0 ||
