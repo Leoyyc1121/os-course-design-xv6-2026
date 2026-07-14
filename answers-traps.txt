@@ -1,0 +1,24 @@
+1. Function arguments are passed in registers a0 through a7. In main,
+   the value 13 is stored in a2 before printf is called.
+
+2. There is no call to f or g in main. The compiler inlines both
+   functions and directly places the result 12 in a1. The body of f
+   also contains the inlined addition from g.
+
+3. printf is located at address 0x628.
+
+4. The jalr instruction that calls printf is at address 0x34, so ra
+   contains the address of the next instruction, 0x38.
+
+5. The output is:
+
+   He110 World
+
+   On a little-endian machine, 0x00646c72 is stored as the bytes
+   72 6c 64 00, which form the string "rld". On a big-endian machine,
+   i should be 0x726c6400 to produce the same byte sequence. The value
+   57616 does not need to change.
+
+6. The value printed after y= is unpredictable. printf expects another
+   integer argument, but the caller supplies only 3, so printf reads
+   whatever value happens to remain in the next argument register.
