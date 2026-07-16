@@ -62,6 +62,54 @@ mmapfault(struct proc *p, uint64 va, uint64 cause)
   }
   return 0;
 }
+int
+vmaunmap(struct proc *p, uint64 addr, uint64 length)
+{
+  if(length == 0)
+    return -1;
+  length = PGROUNDUP(length);
+
+  struct vma *v = 0;
+  for(int i = 0; i < NVMA; i++){
+    if(p->vmas[i].used && addr >= p->vmas[i].addr &&
+       addr + length <= p->vmas[i].addr + p->vmas[i].length){
+      v = &p->vmas[i];
+      break;
+    }
+  }
+  if(v == 0 || (addr != v->addr && addr + length != v->addr + v->length))
+    return -1;
+
+  for(uint64 a = addr; a < addr + length; a += PGSIZE){
+    uint64 pa = walkaddr(p->pagetable, a);
+    if(pa == 0)
+      continue;
+    if((v->flags & MAP_SHARED) && (v->prot & PROT_WRITE)){
+      for(int off = 0; off < PGSIZE; off += BSIZE){
+        begin_op();
+        ilock(v->file->ip);
+        writei(v->file->ip, 0, pa + off,
+               v->offset + a - v->addr + off, BSIZE);
+        iunlock(v->file->ip);
+        end_op();
+      }
+    }
+    uvmunmap(p->pagetable, a, 1, 1);
+  }
+
+  if(addr == v->addr && length == v->length){
+    fileclose(v->file);
+    v->used = 0;
+  } else if(addr == v->addr){
+    v->addr += length;
+    v->offset += length;
+    v->length -= length;
+  } else {
+    v->length -= length;
+  }
+  return 0;
+}
+
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
@@ -199,6 +247,12 @@ found:
 static void
 freeproc(struct proc *p)
 {
+  for(int i = 0; i < NVMA; i++){
+    if(p->vmas[i].used){
+      fileclose(p->vmas[i].file);
+      p->vmas[i].used = 0;
+    }
+  }
   if(p->trapframe)
     kfree((void*)p->trapframe);
   p->trapframe = 0;
@@ -337,6 +391,11 @@ fork(void)
     return -1;
   }
   np->sz = p->sz;
+  for(i = 0; i < NVMA; i++){
+    np->vmas[i] = p->vmas[i];
+    if(np->vmas[i].used)
+      filedup(np->vmas[i].file);
+  }
 
   // copy saved user registers.
   *(np->trapframe) = *(p->trapframe);
@@ -392,6 +451,11 @@ exit(int status)
 
   if(p == initproc)
     panic("init exiting");
+
+  for(int i = 0; i < NVMA; i++){
+    if(p->vmas[i].used)
+      vmaunmap(p, p->vmas[i].addr, p->vmas[i].length);
+  }
 
   // Close all open files.
   for(int fd = 0; fd < NOFILE; fd++){

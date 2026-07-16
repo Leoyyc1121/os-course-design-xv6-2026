@@ -152,7 +152,10 @@ sys_mmap(void)
 uint64
 sys_munmap(void)
 {
-  return -1;
+  uint64 addr, length;
+  if(argaddr(0, &addr) < 0 || argaddr(1, &length) < 0)
+    return -1;
+  return vmaunmap(myproc(), addr, length);
 }
 
 uint64
