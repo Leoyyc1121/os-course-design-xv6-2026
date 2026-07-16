@@ -1,3 +1,23 @@
+# xv6 File System Lab
+
+本分支完成 MIT 6.S081 File System 实验。
+
+实验内容：
+
+- 为 inode 增加二级间接块，使单个文件最多包含 65803 个数据块。
+- 扩展 `bmap()` 和 `itrunc()`，支持大型文件的分配与释放。
+- 实现 `symlink(target, path)` 系统调用和符号链接文件类型。
+- 扩展 `open()`，支持多层符号链接、`O_NOFOLLOW` 和循环检测。
+- 完整测试目标：`Score: 100/100`。
+
+运行完整测试：
+
+```sh
+make grade
+```
+
+---
+
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
 Version 6 (v6).  xv6 loosely follows the structure and style of v6,
 but is implemented for a modern RISC-V multiprocessor using ANSI C.
