@@ -29,14 +29,14 @@ struct superblock {
 #define NDINDIRECT (NINDIRECT * NINDIRECT)
 #define MAXFILE (NDIRECT + NINDIRECT + NDINDIRECT)
 
-// On-disk inode structure
+// 磁盘中的 inode 结构。
 struct dinode {
-  short type;           // File type
-  short major;          // Major device number (T_DEVICE only)
-  short minor;          // Minor device number (T_DEVICE only)
-  short nlink;          // Number of links to inode in file system
-  uint size;            // Size of file (bytes)
-  uint addrs[NDIRECT+2];   // Data block addresses
+  short type;           // 文件类型
+  short major;          // 主设备号
+  short minor;          // 次设备号
+  short nlink;          // 硬链接数量
+  uint size;            // 文件大小
+  uint addrs[NDIRECT+2]; // 数据块地址
 };
 
 // Inodes per block.
