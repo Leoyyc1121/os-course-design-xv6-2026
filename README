@@ -1,3 +1,23 @@
+# xv6 Memory Mapping Lab
+
+本分支完成 MIT 6.S081 Memory Mapping 实验。
+
+实验内容：
+
+- 增加 `mmap` 和 `munmap` 系统调用，记录进程的文件映射区域。
+- 通过缺页异常按需分配物理页，并从文件读取映射内容。
+- 支持 `MAP_PRIVATE` 和 `MAP_SHARED`，共享可写映射在解除时回写文件。
+- 在 `fork()` 中复制映射信息，在 `exit()` 中释放映射和文件引用。
+- 完整测试结果：`Score: 140/140`。
+
+运行完整测试：
+
+```sh
+make grade
+```
+
+---
+
 xv6 is a re-implementation of Dennis Ritchie's and Ken Thompson's Unix
 Version 6 (v6).  xv6 loosely follows the structure and style of v6,
 but is implemented for a modern RISC-V multiprocessor using ANSI C.
