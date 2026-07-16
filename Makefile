@@ -246,6 +246,10 @@ ifeq ($(LAB),fs)
 UPROGS += \
 	$U/_bigfile
 endif
+ifeq ($(LAB),mmap)
+UPROGS += \
+	$U/_mmaptest
+endif
 
 
 
